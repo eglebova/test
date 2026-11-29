@@ -15,7 +15,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_ITEMS = [
-    "index.html", "404.html", "favicon.svg", "robots.txt",
+    "index.html", "404.html", "favicon.svg", "robots.txt", ".htaccess",
     "assets", "about", "practice", "working-process", "remuneration", "documents", "contacts", "articles", "privacy-policy",
 ]
 FORBIDDEN = [
@@ -504,12 +504,15 @@ def main() -> int:
         raw = replace_header_contact(raw)
         public_path = url_for_page(dist, page)
         canonical = origin + public_path
-        marker = '  <!-- canonical and og:url are injected by scripts/build.py after the domain is selected -->'
+        marker_pattern = r'<!--\s*canonical and og:url are injected by scripts/build\.py after the domain is selected\s*-->'
         if page.name != "404.html":
             inject = f'<link rel="canonical" href="{canonical}">\n  <meta property="og:url" content="{canonical}">'
-            raw = raw.replace(marker, "  " + inject)
+            if re.search(marker_pattern, raw):
+                raw = re.sub(marker_pattern, inject, raw, count=1)
+            elif not re.search(r'<link\\b[^>]*rel=["\\']canonical["\\']', raw, flags=re.I):
+                errors.append(f"{page.relative_to(dist).as_posix()}: canonical marker is missing")
         else:
-            raw = raw.replace(marker, "")
+            raw = re.sub(marker_pattern, "", raw, count=1)
         raw = raw.replace("__CANONICAL_URL__", canonical)
         raw = add_person_and_service_schema(raw, page, dist)
         raw = enhance_article(raw, page, dist)
@@ -518,8 +521,6 @@ def main() -> int:
         raw = re.sub(r'<div class="container footer-brief-note">.*?</div>', '', raw, flags=re.S)
         raw = raw.replace("Документы и соглашения", "Оформление поручения")
         # Preserve all seven navigation routes in the HTML; the Contacts item is intentionally hidden in the header to leave room for the call action.
-        if "consumer-penalty-damages-2021-2026" in page.as_posix():
-            raw = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,follow">', raw, count=1, flags=re.I)
         # Test builds must not be indexable even if a page template says index,follow.
         if is_test_origin or page.name == "404.html":
             raw = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,nofollow">', raw, count=1, flags=re.I)
@@ -553,6 +554,14 @@ def main() -> int:
             errors.append(f"{rel}: viewport meta is missing")
         if parser.h1_count != 1:
             errors.append(f"{rel}: expected exactly one h1, found {parser.h1_count}")
+        if page.name != "404.html":
+            canonical_match = re.search(
+                r'<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])(?=[^>]*\\bhref=["\\']([^"\\']+)["\\'])[^>]*>',
+                raw,
+                flags=re.I,
+            )
+            if not canonical_match or canonical_match.group(1) != canonical:
+                errors.append(f"{rel}: canonical URL is missing or incorrect (expected {canonical})")
         if rel == "remuneration/index.html":
             if "Предварительная беседа по телефону" not in raw or "бесплатно" not in raw:
                 errors.append(f"{rel}: free preliminary phone conversation wording is missing")
