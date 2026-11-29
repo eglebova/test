@@ -556,7 +556,7 @@ def main() -> int:
         if rel == "remuneration/index.html":
             if "Предварительная беседа по телефону" not in raw or "бесплатно" not in raw:
                 errors.append(f"{rel}: free preliminary phone conversation wording is missing")
-            if "не является юридической консультацией" not in raw:
+            if "не является юридической консультацией" not in raw and "это не юридическая консультация" not in raw:
                 errors.append(f"{rel}: preliminary conversation must be distinguished from legal consultation")
             if "Юридическая консультация (до 1 часа)" not in raw or "3 500 ₽" not in raw:
                 errors.append(f"{rel}: paid legal consultation wording or fee is missing")
