@@ -1,0 +1,44 @@
+name: Build production site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "project/**"
+      - ".github/workflows/build-production.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and validate static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build production release
+        run: python3 project/scripts/build.py --origin https://glebovalawyer.ru --out production
+
+      - name: Verify Yandex confirmation file
+        run: |
+          test -s production/yandex_42da091f02040310.html
+          grep -Fq "Verification: 42da091f02040310" production/yandex_42da091f02040310.html
+          ! grep -Fq "yandex_42da091f02040310.html" production/sitemap.xml
+
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-site
+          path: production/
+          if-no-files-found: error
+          retention-days: 14
