@@ -501,9 +501,19 @@ def main() -> int:
 
     html_files = collect_html_files(dist)
     errors: list[str] = []
+    # Install Cloudflare Web Analytics on every generated HTML page, including 404.
+    beacon = """<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0e2b2544c2c449dcb4a5c9a1543de109"}'></script>
+<!-- End Cloudflare Web Analytics -->"""
+
     checked_links = 0
     for page in html_files:
         raw = page.read_text(encoding="utf-8")
+        if "data-cf-beacon=" not in raw:
+            if re.search(r"</head\\s*>", raw, flags=re.I):
+                raw = re.sub(r"</head\\s*>", beacon + "\\n</head>", raw, count=1, flags=re.I)
+            else:
+                errors.append(f"{page.relative_to(dist).as_posix()}: head closing tag is missing; analytics not injected")
         raw = polish_editorial_copy(raw, page)
         raw = replace_header_contact(raw)
         public_path = url_for_page(dist, page)
@@ -581,8 +591,8 @@ def main() -> int:
             errors.append(f"{rel}: HTML forms are disabled in this release")
         if parser.iframe_count:
             errors.append(f"{rel}: iframe is not allowed")
-        if parser.script_count:
-            errors.append(f"{rel}: JavaScript is disabled in this release")
+        if parser.script_count != 1 or "https://static.cloudflareinsights.com/beacon.min.js" not in raw or "data-cf-beacon=" not in raw:
+            errors.append(f"{rel}: expected exactly one Cloudflare Web Analytics script")
         if parser.inline_handlers:
             errors.append(f"{rel}: inline event handler found: {parser.inline_handlers[0]}")
         if parser.refresh_meta:
@@ -591,8 +601,9 @@ def main() -> int:
             errors.append(f"{rel}: embedded active/media content is not allowed in release 1")
         if parser.unsafe_new_tabs:
             errors.append(f"{rel}: target=_blank link needs rel=noopener or noreferrer")
-        if parser.external_assets:
-            errors.append(f"{rel}: external asset request found: {parser.external_assets[0]}")
+        unexpected_external_assets = [asset for asset in parser.external_assets if asset != "https://static.cloudflareinsights.com/beacon.min.js"]
+        if unexpected_external_assets:
+            errors.append(f"{rel}: external asset request found: {unexpected_external_assets[0]}")
         if parser.img_without_alt:
             errors.append(f"{rel}: image without alt attribute")
         for href in parser.links:
@@ -664,7 +675,7 @@ def main() -> int:
             backup.unlink()
     print("PASS: static build created and atomically published")
     print(f"Pages: {len(html_files)} | Internal links checked: {checked_links} | Canonical origin: {origin}")
-    print("Static release: no server-side form processing, uploads, analytics, cookies, external assets or contact form.")
+    print("Static release: no server-side form processing, uploads, cookies or contact form; Cloudflare Web Analytics beacon enabled.")
     print(f"Output: {requested_dist}")
     return 0
 
