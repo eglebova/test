@@ -510,8 +510,8 @@ def main() -> int:
     for page in html_files:
         raw = page.read_text(encoding="utf-8")
         if "data-cf-beacon=" not in raw:
-            if re.search(r"</head\\s*>", raw, flags=re.I):
-                raw = re.sub(r"</head\\s*>", beacon + "\\n</head>", raw, count=1, flags=re.I)
+            if re.search(r"</head\s*>", raw, flags=re.I):
+                raw = re.sub(r"</head\\s*>", beacon + "\n</head>", raw, count=1, flags=re.I)
             else:
                 errors.append(f"{page.relative_to(dist).as_posix()}: head closing tag is missing; analytics not injected")
         raw = polish_editorial_copy(raw, page)
