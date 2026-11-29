@@ -509,7 +509,7 @@ def main() -> int:
             inject = f'<link rel="canonical" href="{canonical}">\n  <meta property="og:url" content="{canonical}">'
             if re.search(marker_pattern, raw):
                 raw = re.sub(marker_pattern, inject, raw, count=1)
-            elif not re.search(r'<link\\b[^>]*rel=["\\']canonical["\\']', raw, flags=re.I):
+            elif not re.search(r"<link\\b[^>]*rel=['\\"]canonical['\\"]", raw, flags=re.I):
                 errors.append(f"{page.relative_to(dist).as_posix()}: canonical marker is missing")
         else:
             raw = re.sub(marker_pattern, "", raw, count=1)
@@ -556,7 +556,7 @@ def main() -> int:
             errors.append(f"{rel}: expected exactly one h1, found {parser.h1_count}")
         if page.name != "404.html":
             canonical_match = re.search(
-                r'<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])(?=[^>]*\\bhref=["\\']([^"\\']+)["\\'])[^>]*>',
+                r"<link\\b(?=[^>]*\\brel=['\\"]canonical['\\"])(?=[^>]*\\bhref=['\\"]([^'\\"]+)['\\"])[^>]*>",
                 raw,
                 flags=re.I,
             )
