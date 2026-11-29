@@ -15,7 +15,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_ITEMS = [
-    "index.html", "404.html", "favicon.svg", "robots.txt", ".htaccess",
+    "index.html", "404.html", "favicon.svg", "robots.txt", ".htaccess", "yandex_42da091f02040310.html",
     "assets", "about", "practice", "working-process", "remuneration", "documents", "contacts", "articles", "privacy-policy",
 ]
 FORBIDDEN = [
@@ -298,7 +298,11 @@ def polish_editorial_copy(raw: str, page: Path) -> str:
 
 
 def collect_html_files(folder: Path) -> list[Path]:
-    return sorted(folder.rglob("*.html"))
+    # Yandex's root-level verification document is published but is not a content page.
+    return sorted(
+        page for page in folder.rglob("*.html")
+        if page.relative_to(folder).as_posix() != "yandex_42da091f02040310.html"
+    )
 
 
 def url_for_page(dist: Path, page: Path) -> str:
