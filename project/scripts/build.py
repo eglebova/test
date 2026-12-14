@@ -598,7 +598,8 @@ def main() -> int:
             errors.append(f"{rel}: HTML forms are disabled in this release")
         if parser.iframe_count:
             errors.append(f"{rel}: iframe is not allowed")
-        if parser.script_count != 2 or "https://static.cloudflareinsights.com/beacon.min.js" not in raw or "data-cf-beacon=" not in raw or 'src="/assets/metrika.js"' not in raw:
+        expected_metrika_src = relative_site_url("/assets/metrika.js", page, dist)
+        if parser.script_count != 2 or "https://static.cloudflareinsights.com/beacon.min.js" not in raw or "data-cf-beacon=" not in raw or f'src="{expected_metrika_src}"' not in raw:
             errors.append(f"{rel}: expected Cloudflare Web Analytics and the local Yandex.Metrika loader")
         if raw.count("https://mc.yandex.ru/watch/114789668") != 1:
             errors.append(f"{rel}: expected exactly one Yandex.Metrika noscript pixel")
