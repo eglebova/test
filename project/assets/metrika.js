@@ -5,10 +5,13 @@
         if (document.scripts[j].src===r) { return; }
     }
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
-})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115090716', 'ym');
 
-ym(114789668, 'init', {
+ym(115090716, 'init', {
+    ssr:true,
+    webvisor:true,
     clickmap:true,
+    ecommerce:"dataLayer",
     referrer: document.referrer,
     url: location.href,
     accurateTrackBounce:true,
