@@ -512,15 +512,15 @@ def main() -> int:
     for page in html_files:
         raw = page.read_text(encoding="utf-8")
         if "data-cf-beacon=" not in raw or 'src="/assets/metrika.js"' not in raw:
-            if re.search(r"</head\\s*>", raw, flags=re.I):
+            if re.search(r"</head\s*>", raw, flags=re.I):
                 if "data-cf-beacon=" not in raw:
-                    raw = re.sub(r"</head\\s*>", beacon + "\\n</head>", raw, count=1, flags=re.I)
+                    raw = re.sub(r"</head\s*>", beacon + "\n</head>", raw, count=1, flags=re.I)
                 if 'src="/assets/metrika.js"' not in raw:
-                    raw = re.sub(r"</head\\s*>", metrika_head + "\\n</head>", raw, count=1, flags=re.I)
+                    raw = re.sub(r"</head\s*>", metrika_head + "\n</head>", raw, count=1, flags=re.I)
             else:
                 errors.append(f"{page.relative_to(dist).as_posix()}: head closing tag is missing; analytics not injected")
         if "Yandex.Metrika counter" not in raw:
-            raw = re.sub(r"</body\\s*>", metrika_fallback + "\\n</body>", raw, count=1, flags=re.I)
+            raw = re.sub(r"</body\s*>", metrika_fallback + "\n</body>", raw, count=1, flags=re.I)
         raw = polish_editorial_copy(raw, page)
         raw = replace_header_contact(raw)
         public_path = url_for_page(dist, page)
