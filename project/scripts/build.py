@@ -506,7 +506,7 @@ def main() -> int:
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0e2b2544c2c449dcb4a5c9a1543de109"}'></script>
 <!-- End Cloudflare Web Analytics -->"""
     metrika_head = '<script defer src="/assets/metrika.js"></script>'
-    metrika_fallback = '<!-- Yandex.Metrika counter --><noscript><div><img class="ym-noscript-pixel" src="https://mc.yandex.ru/watch/114789668" alt="" /></div></noscript><!-- /Yandex.Metrika counter -->'
+    metrika_fallback = '<!-- Yandex.Metrika counter --><noscript><div><img class="ym-noscript-pixel" src="https://mc.yandex.ru/watch/115090716" alt="" /></div></noscript><!-- /Yandex.Metrika counter -->'
 
     checked_links = 0
     for page in html_files:
@@ -601,7 +601,7 @@ def main() -> int:
         expected_metrika_src = relative_site_url("/assets/metrika.js", page, dist)
         if parser.script_count != 2 or "https://static.cloudflareinsights.com/beacon.min.js" not in raw or "data-cf-beacon=" not in raw or f'src="{expected_metrika_src}"' not in raw:
             errors.append(f"{rel}: expected Cloudflare Web Analytics and the local Yandex.Metrika loader")
-        if raw.count("https://mc.yandex.ru/watch/114789668") != 1:
+        if raw.count("https://mc.yandex.ru/watch/115090716") != 1:
             errors.append(f"{rel}: expected exactly one Yandex.Metrika noscript pixel")
         if parser.inline_handlers:
             errors.append(f"{rel}: inline event handler found: {parser.inline_handlers[0]}")
@@ -611,7 +611,7 @@ def main() -> int:
             errors.append(f"{rel}: embedded active/media content is not allowed in release 1")
         if parser.unsafe_new_tabs:
             errors.append(f"{rel}: target=_blank link needs rel=noopener or noreferrer")
-        unexpected_external_assets = [asset for asset in parser.external_assets if asset != "https://static.cloudflareinsights.com/beacon.min.js" and asset != "https://mc.yandex.ru/watch/114789668"]
+        unexpected_external_assets = [asset for asset in parser.external_assets if asset != "https://static.cloudflareinsights.com/beacon.min.js" and asset != "https://mc.yandex.ru/watch/115090716"]
         if unexpected_external_assets:
             errors.append(f"{rel}: external asset request found: {unexpected_external_assets[0]}")
         if parser.img_without_alt:
