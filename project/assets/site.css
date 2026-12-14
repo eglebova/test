@@ -1087,3 +1087,6 @@ body:not(.page-remuneration) .footer-brief-note { display: none !important; }
   .recognition-section { padding-block: 54px; }
   .recognition-document { max-width: min(82vw, 290px); }
 }
+
+/* Yandex.Metrika fallback pixel: visually hidden but available without JavaScript. */
+.ym-noscript-pixel { position: absolute; left: -9999px; }
