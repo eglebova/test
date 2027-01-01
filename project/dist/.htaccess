@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Use the apex hostname as the single public URL.
+RewriteCond %{HTTP_HOST} ^www\.glebovalawyer\.ru$ [NC]
+RewriteRule ^ https://glebovalawyer.ru%{REQUEST_URI} [R=301,L,NE]
+
+# Serve the branded 404 page while preserving the 404 HTTP status.
+ErrorDocument 404 /404.html
